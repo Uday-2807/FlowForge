@@ -26,8 +26,11 @@ def fill_value(value, results):
         for key in results[step_id]:
             placeholder = "{{" + step_id + "." + key + "}}"
             value = value.replace(placeholder, str(results[step_id][key]))
-        if "{{" in value and "}}" in value:
-            raise ValueError("unknown placeholder in text: " + value)
+
+    # after the loops: anything still in {{ }} is unknown
+    if "{{" in value and "}}" in value:
+        raise ValueError("unknown placeholder in text: " + value)
+
     return value
 
 

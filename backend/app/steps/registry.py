@@ -36,10 +36,21 @@ def run_condition(step):
 
     print("  [condition]", left, op, right, "->", passed)
     return {"passed": passed}
+flaky_counts = {}
+
+def run_flaky(step):
+    name = step["id"]
+    flaky_counts[name] = flaky_counts.get(name, 0) + 1
+
+    if flaky_counts[name] < step["succeed_on"]:
+        raise Exception("simulated failure #" + str(flaky_counts[name]))
+
+    return {"attempts_needed": flaky_counts[name]}
 
 STEP_TYPES = {
     "log": run_log,
     "delay": run_delay,
     "http": run_http,
     "condition": run_condition,
+    "flaky": run_flaky,
 }

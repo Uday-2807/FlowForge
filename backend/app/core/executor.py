@@ -1,5 +1,6 @@
 from app.steps.registry import STEP_TYPES
 from app.core.context import fill_step
+from app.core.retry import run_with_retry
 
 def run_workflow(workflow):
     print("Starting workflow:", workflow["name"])
@@ -18,9 +19,14 @@ def run_workflow(workflow):
 
         try:
             filled_step = fill_step(step, results)
-            output = handler(filled_step)
         except Exception as error:
-            print("  ERROR: step", step_id, "failed:", error)
+            print("  ERROR: step", step_id, "has a bad placeholder:", error)
+            return "failed"
+
+        ok, output = run_with_retry(handler, filled_step)
+
+        if not ok:
+            print("  ERROR: step", step_id, "failed after all attempts:", output)
             return "failed"
 
         results[step_id] = output

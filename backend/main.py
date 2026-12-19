@@ -1,33 +1,30 @@
 from app.core.executor import run_workflow
 
-passing = {
-    "name": "Data passing works",
+recovers = {
+    "name": "Recovers after failures",
     "steps": [
-        {"id": "a", "type": "http", "url": "https://example.com"},
-        {"id": "b", "type": "condition", "left": "{{a.status}}", "operator": "==", "right": 200},
-        {"id": "c", "type": "log", "message": "Site returned {{a.status}}, page size {{a.size}} bytes"},
+        {"id": "f1", "type": "flaky", "succeed_on": 3},
+        {"id": "b", "type": "log", "message": "Needed {{f1.attempts_needed}} attempts"},
     ],
 }
 
-blocked = {
-    "name": "Condition uses real data",
+gives_up = {
+    "name": "Gives up",
     "steps": [
-        {"id": "a", "type": "http", "url": "https://example.com"},
-        {"id": "b", "type": "condition", "left": "{{a.status}}", "operator": "!=", "right": 200},
-        {"id": "c", "type": "log", "message": "YOU SHOULD NEVER SEE THIS"},
+        {"id": "f2", "type": "flaky", "succeed_on": 99, "max_attempts": 2},
+        {"id": "b", "type": "log", "message": "YOU SHOULD NEVER SEE THIS"},
     ],
 }
 
 typo = {
-    "name": "Typo in placeholder",
+    "name": "Typo is not retried",
     "steps": [
-        {"id": "a", "type": "log", "message": "hello"},
-        {"id": "b", "type": "log", "message": "Using {{zzz.status}}"},
+        {"id": "a", "type": "log", "message": "Using {{zzz.status}}"},
     ],
 }
 
-print("Result:", run_workflow(passing))
+print("Result:", run_workflow(recovers))
 print()
-print("Result:", run_workflow(blocked))
+print("Result:", run_workflow(gives_up))
 print()
 print("Result:", run_workflow(typo))
