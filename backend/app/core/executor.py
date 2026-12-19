@@ -3,7 +3,7 @@ from app.core.context import fill_step
 from app.core.retry import run_with_retry
 from app.core.graph import topological_sort
 
-def run_workflow(workflow):
+def run_workflow(workflow, trigger_data=None):
     print("Starting workflow:", workflow["name"])
 
     try:
@@ -17,6 +17,8 @@ def run_workflow(workflow):
         steps_by_id[step["id"]] = step
 
     results = {}
+    if trigger_data is not None:
+        results["trigger"] = trigger_data
     failed_steps = []
     skipped_steps = []
 
