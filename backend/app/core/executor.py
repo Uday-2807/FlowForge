@@ -1,4 +1,5 @@
 from app.steps.registry import STEP_TYPES
+from app.core.context import fill_step
 
 def run_workflow(workflow):
     print("Starting workflow:", workflow["name"])
@@ -16,7 +17,8 @@ def run_workflow(workflow):
         handler = STEP_TYPES[step_type]
 
         try:
-            output = handler(step)
+            filled_step = fill_step(step, results)
+            output = handler(filled_step)
         except Exception as error:
             print("  ERROR: step", step_id, "failed:", error)
             return "failed"

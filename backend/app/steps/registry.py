@@ -14,9 +14,9 @@ def run_http(step):
     url = step["url"]
     print("  [http] calling", url)
     response = urllib.request.urlopen(url, timeout=10)
-    status = response.status
-    print("  [http] got status", status)
-    return {"status": status}
+    body = response.read()
+    print("  [http] got status", response.status)
+    return {"status": response.status, "size": len(body)}
 
 def run_condition(step):
     left = step["left"]
