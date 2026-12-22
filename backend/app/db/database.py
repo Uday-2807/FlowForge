@@ -62,6 +62,16 @@ def create_tables():
         )
     """)
 
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS schedules (
+            id SERIAL PRIMARY KEY,
+            workflow_id INTEGER NOT NULL REFERENCES workflows (id),
+            every_seconds INTEGER NOT NULL,
+            last_run_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+            created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+        )
+    """)
+
     conn.commit()
     cur.close()
     conn.close()

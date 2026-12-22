@@ -8,6 +8,10 @@ def start_worker():
     print("Worker started, waiting for pending runs...")
     try:
         while True:
+            created = repository.create_runs_for_due_schedules()
+            if created > 0:
+                print("Scheduler created", created, "run(s)")
+
             run_id = repository.claim_pending_run()
             if run_id is None:
                 time.sleep(1)

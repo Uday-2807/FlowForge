@@ -1,6 +1,7 @@
+import json
 import time
 import urllib.request
-
+import urllib.error
 def run_log(step):
     print("  [log]", step["message"])
     return {"message": step["message"]}
@@ -12,11 +13,40 @@ def run_delay(step):
 
 def run_http(step):
     url = step["url"]
-    print("  [http] calling", url)
-    response = urllib.request.urlopen(url, timeout=10)
-    body = response.read()
+    method = step.get("method", "GET").upper()
+    headers = dict(step.get("headers", {}))
+    body = step.get("body")
+
+    if "User-Agent" not in headers:
+        headers["User-Agent"] = "FlowForge/1.0"
+
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode()
+        if "Content-Type" not in headers:
+            headers["Content-Type"] = "application/json"
+
+    print("  [http]", method, url)
+    request = urllib.request.Request(url, data=data, headers=headers, method=method)
+
+    try:
+        response = urllib.request.urlopen(request, timeout=10)
+    except urllib.error.HTTPError as error:
+        raise Exception("server answered with status " + str(error.code))
+
+    raw = response.read()
+    text = raw.decode("utf-8", errors="replace")
+
+    try:
+        parsed = json.loads(text)
+    except Exception:
+        parsed = text
+
+    if isinstance(parsed, str) and len(parsed) > 5000:
+        parsed = parsed[:5000]
+
     print("  [http] got status", response.status)
-    return {"status": response.status, "size": len(body)}
+    return {"status": response.status, "size": len(raw), "body": parsed}
 
 def run_condition(step):
     left = step["left"]

@@ -1,42 +1,44 @@
 from app.core.executor import run_workflow
 
-out_of_order = {
-    "name": "Written out of order",
+read_json = {
+    "name": "Read JSON",
     "steps": [
-        {"id": "send", "type": "log", "message": "Got: {{a.message}} and {{b.message}}", "depends_on": ["a", "b"]},
-        {"id": "b", "type": "log", "message": "B is done"},
-        {"id": "a", "type": "log", "message": "A is done"},
+        {"id": "user", "type": "http", "url": "https://jsonplaceholder.typicode.com/users/1"},
+        {"id": "say", "type": "log", "depends_on": ["user"],
+         "message": "User is {{user.body.name}} from {{user.body.address.city}}"},
     ],
 }
 
-loop = {
-    "name": "Loop",
+send_json = {
+    "name": "Send JSON",
     "steps": [
-        {"id": "x", "type": "log", "message": "x", "depends_on": ["y"]},
-        {"id": "y", "type": "log", "message": "y", "depends_on": ["x"]},
+        {"id": "create", "type": "http", "method": "POST",
+         "url": "https://jsonplaceholder.typicode.com/posts",
+         "body": {"title": "Pickup {{trigger.pickup_id}}", "body": "for {{trigger.email}}", "userId": 1}},
+        {"id": "say", "type": "log", "depends_on": ["create"],
+         "message": "Created post {{create.body.id}}, status {{create.status}}, title {{create.body.title}}"},
     ],
 }
 
-ghost = {
-    "name": "Unknown dependency",
+not_found = {
+    "name": "Server says 404",
     "steps": [
-        {"id": "a", "type": "log", "message": "a", "depends_on": ["ghost"]},
+        {"id": "x", "type": "http", "url": "https://jsonplaceholder.typicode.com/nothing-here", "max_attempts": 1},
     ],
 }
 
-branches = {
-    "name": "Failure only hurts its own branch",
+bad_path = {
+    "name": "Bad placeholder path",
     "steps": [
-        {"id": "bad", "type": "flaky", "succeed_on": 99, "max_attempts": 1},
-        {"id": "after_bad", "type": "log", "message": "YOU SHOULD NEVER SEE THIS", "depends_on": ["bad"]},
-        {"id": "independent", "type": "log", "message": "I still run!"},
+        {"id": "user", "type": "http", "url": "https://jsonplaceholder.typicode.com/users/1"},
+        {"id": "say", "type": "log", "depends_on": ["user"], "message": "{{user.body.nope}}"},
     ],
 }
 
-print("Result:", run_workflow(out_of_order))
+print("Result:", run_workflow(read_json))
 print()
-print("Result:", run_workflow(loop))
+print("Result:", run_workflow(send_json, {"pickup_id": 42, "email": "a@b.com"}))
 print()
-print("Result:", run_workflow(ghost))
+print("Result:", run_workflow(not_found))
 print()
-print("Result:", run_workflow(branches))
+print("Result:", run_workflow(bad_path))

@@ -166,3 +166,61 @@ def claim_pending_run():
     if row is None:
         return None
     return row["id"]
+
+def create_schedule(workflow_id, every_seconds):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(
+        "INSERT INTO schedules (workflow_id, every_seconds) VALUES (%s, %s) RETURNING id",
+        (workflow_id, every_seconds),
+    )
+    new_id = cur.fetchone()["id"]
+    conn.commit()
+    cur.close()
+    conn.close()
+    return new_id
+
+
+def list_schedules():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM schedules ORDER BY id")
+    rows = cur.fetchall()
+    cur.close()
+    conn.close()
+    result = []
+    for row in rows:
+        result.append(dict(row))
+    return result
+
+
+def delete_schedule(schedule_id):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("DELETE FROM schedules WHERE id = %s RETURNING id", (schedule_id,))
+    row = cur.fetchone()
+    conn.commit()
+    cur.close()
+    conn.close()
+    return row is not None
+
+
+def create_runs_for_due_schedules():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT id, workflow_id FROM schedules "
+        "WHERE last_run_at + (every_seconds * interval '1 second') <= now() "
+        "FOR UPDATE SKIP LOCKED"
+    )
+    due = cur.fetchall()
+    for schedule in due:
+        cur.execute(
+            "INSERT INTO runs (workflow_id, status, trigger_data) VALUES (%s, %s, %s)",
+            (schedule["workflow_id"], "pending", json.dumps({"schedule_id": schedule["id"]})),
+        )
+        cur.execute("UPDATE schedules SET last_run_at = now() WHERE id = %s", (schedule["id"],))
+    conn.commit()
+    cur.close()
+    conn.close()
+    return len(due)
