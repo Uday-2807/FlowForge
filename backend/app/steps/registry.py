@@ -1,4 +1,5 @@
 import json
+import os
 import time
 import urllib.request
 import urllib.error
@@ -77,10 +78,52 @@ def run_flaky(step):
 
     return {"attempts_needed": flaky_counts[name]}
 
+def run_email(step):
+    api_key = os.environ.get("BREVO_API_KEY")
+    sender_email = os.environ.get("BREVO_SENDER_EMAIL")
+    if not api_key or not sender_email:
+        raise Exception("BREVO_API_KEY and BREVO_SENDER_EMAIL must be set in .env")
+
+    for field in ["to", "subject", "body"]:
+        if field not in step:
+            raise Exception("email step needs a '" + field + "' field")
+
+    to_address = step["to"]
+    payload = {
+        "sender": {"name": step.get("from_name", "FlowForge"), "email": sender_email},
+        "to": [{"email": to_address}],
+        "subject": step["subject"],
+        "textContent": step["body"],
+    }
+
+    request = urllib.request.Request(
+        "https://api.brevo.com/v3/smtp/email",
+        data=json.dumps(payload).encode(),
+        headers={
+            "api-key": api_key,
+            "content-type": "application/json",
+            "accept": "application/json",
+            "User-Agent": "FlowForge/1.0",
+        },
+        method="POST",
+    )
+
+    print("  [email] sending to", to_address)
+    try:
+        response = urllib.request.urlopen(request, timeout=15)
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", errors="replace")
+        raise Exception("email provider answered " + str(error.code) + ": " + detail[:200])
+
+    result = json.loads(response.read().decode())
+    print("  [email] sent")
+    return {"to": to_address, "message_id": result.get("messageId"), "status": response.status}
+
 STEP_TYPES = {
     "log": run_log,
     "delay": run_delay,
     "http": run_http,
     "condition": run_condition,
     "flaky": run_flaky,
+    "email": run_email,
 }
