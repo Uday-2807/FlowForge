@@ -148,3 +148,21 @@ def list_runs():
     for row in rows:
         result.append(dict(row))
     return result
+
+def claim_pending_run():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(
+        "UPDATE runs SET status = 'running', started_at = now() "
+        "WHERE id = ("
+        "  SELECT id FROM runs WHERE status = 'pending' "
+        "  ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED"
+        ") RETURNING id"
+    )
+    row = cur.fetchone()
+    conn.commit()
+    cur.close()
+    conn.close()
+    if row is None:
+        return None
+    return row["id"]
