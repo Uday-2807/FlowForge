@@ -1,23 +1,33 @@
 import { useEffect, useState } from "react";
-import { getWorkflows } from "./api";
+import { getWorkflows, runWorkflow } from "./api";
 
-function WorkflowList() {
+function WorkflowList({ onNew }) {
   const [workflows, setWorkflows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [runError, setRunError] = useState("");
+  const [busyId, setBusyId] = useState(null);
 
   useEffect(() => {
     getWorkflows()
       .then((data) => setWorkflows(data))
-      .catch((err) => {
-        if (err.message === "Failed to fetch") {
-          setError("Could not reach the FlowForge backend. Check that uvicorn is running on port 8000.");
-        } else {
-          setError(err.message);
-        }
-      })
+      .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
+
+  async function handleRun(id) {
+    setNotice("");
+    setRunError("");
+    setBusyId(id);
+    try {
+      const result = await runWorkflow(id);
+      setNotice("Run " + result.run_id + " started. The worker will pick it up in a moment.");
+    } catch (err) {
+      setRunError(err.message);
+    }
+    setBusyId(null);
+  }
 
   const count = workflows.length;
   const label = count === 1 ? "workflow" : "workflows";
@@ -29,8 +39,11 @@ function WorkflowList() {
           <h1>Workflows</h1>
           <p className="sub">{count} {label}</p>
         </div>
+        <button className="btn" onClick={onNew}>New workflow</button>
       </div>
 
+      {notice && <p className="notice">{notice}</p>}
+      {runError && <p className="error-text">{runError}</p>}
       {loading && <p className="mu">Loading...</p>}
       {error && <p className="error-text">{error}</p>}
       {!loading && !error && count === 0 && (
@@ -46,6 +59,7 @@ function WorkflowList() {
                 <th>Name</th>
                 <th>Steps</th>
                 <th>Created</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
@@ -55,6 +69,11 @@ function WorkflowList() {
                   <td>{w.name}</td>
                   <td>{w.step_count}</td>
                   <td className="mu">{new Date(w.created_at).toLocaleString()}</td>
+                  <td>
+                    <button className="ghost" disabled={busyId === w.id} onClick={() => handleRun(w.id)}>
+                      {busyId === w.id ? "Starting..." : "Run now"}
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>

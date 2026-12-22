@@ -208,3 +208,56 @@ tr:last-child td {
     padding-right: 16px;
   }
 }
+
+.form {
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+label {
+  font-size: 14px;
+  color: #8F8F8F;
+  margin-top: 10px;
+}
+
+input,
+textarea {
+  background: #0A0A0A;
+  border: 1px solid #333;
+  border-radius: 6px;
+  color: #EDEDED;
+  padding: 9px 12px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+textarea {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+input:focus,
+textarea:focus {
+  border-color: #3ECF8E;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.notice {
+  color: #3ECF8E;
+  margin: 0 0 16px;
+}
+
+.btn:disabled,
+.ghost:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

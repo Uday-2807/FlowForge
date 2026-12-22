@@ -1,14 +1,25 @@
 const BASE = "http://127.0.0.1:8000";
 
 async function request(path, options) {
-  const response = await fetch(BASE + path, options);
-  const data = await response.json();
+  let response;
+  try {
+    response = await fetch(BASE + path, options);
+  } catch (err) {
+    throw new Error("Could not reach the FlowForge backend. Check that uvicorn is running on port 8000.");
+  }
+
+  let data = null;
+  try {
+    data = await response.json();
+  } catch (err) {
+    data = null;
+  }
 
   if (!response.ok) {
-    let message = "Request failed";
-    if (typeof data.detail === "string") {
+    let message = "Request failed with status " + response.status;
+    if (data && typeof data.detail === "string") {
       message = data.detail;
-    } else if (data.detail) {
+    } else if (data && data.detail) {
       message = JSON.stringify(data.detail);
     }
     throw new Error(message);
@@ -18,4 +29,16 @@ async function request(path, options) {
 
 export function getWorkflows() {
   return request("/workflows");
+}
+
+export function createWorkflow(name, steps) {
+  return request("/workflows", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: name, steps: steps }),
+  });
+}
+
+export function runWorkflow(id) {
+  return request("/workflows/" + id + "/run", { method: "POST" });
 }

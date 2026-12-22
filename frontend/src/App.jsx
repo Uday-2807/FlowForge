@@ -1,14 +1,17 @@
 import { useState } from "react";
 import WorkflowList from "./WorkflowList";
+import NewWorkflow from "./NewWorkflow";
 
 const TITLES = {
   workflows: "Workflows",
+  new: "New workflow",
   runs: "Runs",
   schedules: "Schedules",
 };
 
 function App() {
   const [page, setPage] = useState("workflows");
+  const onWorkflowsSection = page === "workflows" || page === "new";
 
   return (
     <div className="app">
@@ -17,7 +20,7 @@ function App() {
           <span className="logo"></span>
           FlowForge
         </div>
-        <button className={page === "workflows" ? "nav on" : "nav"} onClick={() => setPage("workflows")}>
+        <button className={onWorkflowsSection ? "nav on" : "nav"} onClick={() => setPage("workflows")}>
           Workflows
         </button>
         <button className={page === "runs" ? "nav on" : "nav"} onClick={() => setPage("runs")}>
@@ -35,7 +38,8 @@ function App() {
           <span className="here">{TITLES[page]}</span>
         </div>
         <div className="main">
-          {page === "workflows" && <WorkflowList />}
+          {page === "workflows" && <WorkflowList onNew={() => setPage("new")} />}
+          {page === "new" && <NewWorkflow onDone={() => setPage("workflows")} />}
           {page === "runs" && <p className="mu">The runs page comes in part 3.</p>}
           {page === "schedules" && <p className="mu">The schedules page comes later.</p>}
         </div>
