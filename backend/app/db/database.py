@@ -52,6 +52,15 @@ def create_tables():
             created_at TIMESTAMPTZ NOT NULL DEFAULT now()
         )
     """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS triggers (
+            id SERIAL PRIMARY KEY,
+            workflow_id INTEGER NOT NULL REFERENCES workflows (id),
+            type TEXT NOT NULL,
+            token TEXT UNIQUE,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+        )
+    """)
 
     conn.commit()
     cur.close()

@@ -109,3 +109,42 @@ def get_step_runs(run_id):
     for row in rows:
         result.append(dict(row))
     return result
+
+def create_trigger(workflow_id, token):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(
+        "INSERT INTO triggers (workflow_id, type, token) VALUES (%s, %s, %s)",
+        (workflow_id, "webhook", token),
+    )
+    conn.commit()
+    cur.close()
+    conn.close()
+
+
+def get_workflow_id_by_token(token):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT workflow_id FROM triggers WHERE token = %s", (token,))
+    row = cur.fetchone()
+    cur.close()
+    conn.close()
+    if row is None:
+        return None
+    return row["workflow_id"]
+
+
+def list_runs():
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT id, workflow_id, status, created_at, started_at, finished_at "
+        "FROM runs ORDER BY id DESC LIMIT 50"
+    )
+    rows = cur.fetchall()
+    cur.close()
+    conn.close()
+    result = []
+    for row in rows:
+        result.append(dict(row))
+    return result
