@@ -4,3 +4,4 @@ node_modules
 errors.txt
 startup.txt
 helper.txt
+.pytest_cache/
