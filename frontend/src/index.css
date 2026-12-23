@@ -261,3 +261,166 @@ textarea:focus {
   opacity: 0.5;
   cursor: default;
 }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.badge.ok {
+  color: #3ECF8E;
+  border-color: #1B5A40;
+  background: #07170F;
+}
+
+.badge.bad {
+  color: #F2686D;
+  border-color: #5C2224;
+  background: #1A0A0B;
+}
+
+.badge.run {
+  color: #52A9FF;
+  border-color: #1E4466;
+  background: #08151F;
+}
+
+.badge.skip {
+  color: #8F8F8F;
+  border-color: #333;
+  background: #111;
+}
+
+.t-ok {
+  color: #3ECF8E;
+}
+
+.t-bad {
+  color: #F2686D;
+}
+
+.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #3ECF8E;
+  font-size: inherit;
+  font-family: inherit;
+  text-decoration: underline;
+}
+
+.link.plain {
+  color: #EDEDED;
+  text-decoration: none;
+}
+
+.link.plain:hover {
+  text-decoration: underline;
+}
+
+.box {
+  border: 1px solid #262626;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+.steps {
+  border: 1px solid #262626;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.step {
+  padding: 14px 16px;
+  border-bottom: 1px solid #1F1F1F;
+}
+
+.step:last-child {
+  border-bottom: 0;
+}
+
+.sh {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.sn {
+  font-family: 'Source Code Pro', monospace;
+  font-size: 14px;
+  min-width: 80px;
+}
+
+.att {
+  margin: 10px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid #333;
+  font-size: 13px;
+  color: #8F8F8F;
+  line-height: 1.7;
+}
+
+.output {
+  margin: 10px 0 0;
+  padding: 12px;
+  background: #0A0A0A;
+  border: 1px solid #262626;
+  border-radius: 6px;
+  font-family: 'Source Code Pro', monospace;
+  font-size: 12px;
+  color: #EDEDED;
+  overflow-x: auto;
+}
+
+select {
+  background: #0A0A0A;
+  border: 1px solid #333;
+  border-radius: 6px;
+  color: #EDEDED;
+  padding: 9px 12px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+select:focus {
+  border-color: #3ECF8E;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.row label {
+  margin-top: 0;
+}
+
+.row input[type="number"] {
+  width: 100px;
+}

@@ -42,3 +42,27 @@ export function createWorkflow(name, steps) {
 export function runWorkflow(id) {
   return request("/workflows/" + id + "/run", { method: "POST" });
 }
+
+export function getRuns() {
+  return request("/runs");
+}
+
+export function getRun(id) {
+  return request("/runs/" + id);
+}
+
+export function getSchedules() {
+  return request("/schedules");
+}
+
+export function createSchedule(workflowId, everySeconds) {
+  return request("/schedules", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ workflow_id: workflowId, every_seconds: everySeconds }),
+  });
+}
+
+export function deleteSchedule(id) {
+  return request("/schedules/" + id, { method: "DELETE" });
+}

@@ -1,17 +1,27 @@
 import { useState } from "react";
 import WorkflowList from "./WorkflowList";
 import NewWorkflow from "./NewWorkflow";
-
-const TITLES = {
-  workflows: "Workflows",
-  new: "New workflow",
-  runs: "Runs",
-  schedules: "Schedules",
-};
+import RunList from "./RunList";
+import RunDetail from "./RunDetail";
+import Schedules from "./Schedules";
 
 function App() {
   const [page, setPage] = useState("workflows");
+  const [runId, setRunId] = useState(null);
+
   const onWorkflowsSection = page === "workflows" || page === "new";
+  const onRunsSection = page === "runs" || page === "run";
+
+  let title = "Workflows";
+  if (page === "new") title = "New workflow";
+  if (page === "runs") title = "Runs";
+  if (page === "run") title = "Run " + runId;
+  if (page === "schedules") title = "Schedules";
+
+  function openRun(id) {
+    setRunId(id);
+    setPage("run");
+  }
 
   return (
     <div className="app">
@@ -23,7 +33,7 @@ function App() {
         <button className={onWorkflowsSection ? "nav on" : "nav"} onClick={() => setPage("workflows")}>
           Workflows
         </button>
-        <button className={page === "runs" ? "nav on" : "nav"} onClick={() => setPage("runs")}>
+        <button className={onRunsSection ? "nav on" : "nav"} onClick={() => setPage("runs")}>
           Runs
         </button>
         <button className={page === "schedules" ? "nav on" : "nav"} onClick={() => setPage("schedules")}>
@@ -35,13 +45,14 @@ function App() {
         <div className="bar">
           <span>FlowForge</span>
           <span>/</span>
-          <span className="here">{TITLES[page]}</span>
+          <span className="here">{title}</span>
         </div>
         <div className="main">
-          {page === "workflows" && <WorkflowList onNew={() => setPage("new")} />}
+          {page === "workflows" && <WorkflowList onNew={() => setPage("new")} onOpenRun={openRun} />}
           {page === "new" && <NewWorkflow onDone={() => setPage("workflows")} />}
-          {page === "runs" && <p className="mu">The runs page comes in part 3.</p>}
-          {page === "schedules" && <p className="mu">The schedules page comes later.</p>}
+          {page === "runs" && <RunList onOpen={openRun} />}
+          {page === "run" && <RunDetail runId={runId} onBack={() => setPage("runs")} />}
+          {page === "schedules" && <Schedules />}
         </div>
       </div>
     </div>

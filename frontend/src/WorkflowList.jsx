@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { getWorkflows, runWorkflow } from "./api";
 
-function WorkflowList({ onNew }) {
+function WorkflowList({ onNew, onOpenRun }) {
   const [workflows, setWorkflows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [runError, setRunError] = useState("");
   const [busyId, setBusyId] = useState(null);
+  const [lastRunId, setLastRunId] = useState(null);
 
   useEffect(() => {
     getWorkflows()
@@ -19,10 +20,12 @@ function WorkflowList({ onNew }) {
   async function handleRun(id) {
     setNotice("");
     setRunError("");
+    setLastRunId(null);
     setBusyId(id);
     try {
       const result = await runWorkflow(id);
-      setNotice("Run " + result.run_id + " started. The worker will pick it up in a moment.");
+      setLastRunId(result.run_id);
+      setNotice("Run " + result.run_id + " started.");
     } catch (err) {
       setRunError(err.message);
     }
@@ -37,12 +40,23 @@ function WorkflowList({ onNew }) {
       <div className="top">
         <div>
           <h1>Workflows</h1>
-          <p className="sub">{count} {label}</p>
+          <p className="sub">
+            {count} {label}
+          </p>
         </div>
-        <button className="btn" onClick={onNew}>New workflow</button>
+        <button className="btn" onClick={onNew}>
+          New workflow
+        </button>
       </div>
 
-      {notice && <p className="notice">{notice}</p>}
+      {notice && (
+        <p className="notice">
+          {notice}{" "}
+          <button className="link" onClick={() => onOpenRun(lastRunId)}>
+            View run
+          </button>
+        </p>
+      )}
       {runError && <p className="error-text">{runError}</p>}
       {loading && <p className="mu">Loading...</p>}
       {error && <p className="error-text">{error}</p>}
@@ -68,9 +82,15 @@ function WorkflowList({ onNew }) {
                   <td className="m">{w.id}</td>
                   <td>{w.name}</td>
                   <td>{w.step_count}</td>
-                  <td className="mu">{new Date(w.created_at).toLocaleString()}</td>
+                  <td className="mu">
+                    {new Date(w.created_at).toLocaleString()}
+                  </td>
                   <td>
-                    <button className="ghost" disabled={busyId === w.id} onClick={() => handleRun(w.id)}>
+                    <button
+                      className="ghost"
+                      disabled={busyId === w.id}
+                      onClick={() => handleRun(w.id)}
+                    >
                       {busyId === w.id ? "Starting..." : "Run now"}
                     </button>
                   </td>

@@ -41,12 +41,12 @@ def list_workflows():
     return result
 
 
-def create_run(workflow_id, trigger_data=None):
+def create_run(workflow_id, trigger_data=None, source=None):
     conn = get_connection()
     cur = conn.cursor()
     cur.execute(
-        "INSERT INTO runs (workflow_id, status, trigger_data) VALUES (%s, %s, %s) RETURNING id",
-        (workflow_id, "pending", json.dumps(trigger_data)),
+        "INSERT INTO runs (workflow_id, status, trigger_data, source) VALUES (%s, %s, %s, %s) RETURNING id",
+        (workflow_id, "pending", json.dumps(trigger_data), source),
     )
     new_id = cur.fetchone()["id"]
     conn.commit()
@@ -58,7 +58,11 @@ def create_run(workflow_id, trigger_data=None):
 def get_run(run_id):
     conn = get_connection()
     cur = conn.cursor()
-    cur.execute("SELECT * FROM runs WHERE id = %s", (run_id,))
+    cur.execute(
+        "SELECT r.*, w.name AS workflow_name FROM runs r "
+        "JOIN workflows w ON w.id = r.workflow_id WHERE r.id = %s",
+        (run_id,),
+    )
     row = cur.fetchone()
     cur.close()
     conn.close()
@@ -138,8 +142,10 @@ def list_runs():
     conn = get_connection()
     cur = conn.cursor()
     cur.execute(
-        "SELECT id, workflow_id, status, created_at, started_at, finished_at "
-        "FROM runs ORDER BY id DESC LIMIT 50"
+        "SELECT r.id, r.workflow_id, w.name AS workflow_name, r.status, r.source, "
+        "r.created_at, r.started_at, r.finished_at "
+        "FROM runs r JOIN workflows w ON w.id = r.workflow_id "
+        "ORDER BY r.id DESC LIMIT 50"
     )
     rows = cur.fetchall()
     cur.close()
@@ -184,7 +190,11 @@ def create_schedule(workflow_id, every_seconds):
 def list_schedules():
     conn = get_connection()
     cur = conn.cursor()
-    cur.execute("SELECT * FROM schedules ORDER BY id")
+    cur.execute(
+        "SELECT s.id, s.workflow_id, w.name AS workflow_name, s.every_seconds, "
+        "s.last_run_at, s.created_at "
+        "FROM schedules s JOIN workflows w ON w.id = s.workflow_id ORDER BY s.id"
+    )
     rows = cur.fetchall()
     cur.close()
     conn.close()
@@ -216,8 +226,8 @@ def create_runs_for_due_schedules():
     due = cur.fetchall()
     for schedule in due:
         cur.execute(
-            "INSERT INTO runs (workflow_id, status, trigger_data) VALUES (%s, %s, %s)",
-            (schedule["workflow_id"], "pending", json.dumps({"schedule_id": schedule["id"]})),
+            "INSERT INTO runs (workflow_id, status, trigger_data, source) VALUES (%s, %s, %s, %s)",
+            (schedule["workflow_id"], "pending", json.dumps({"schedule_id": schedule["id"]}), "schedule"),
         )
         cur.execute("UPDATE schedules SET last_run_at = now() WHERE id = %s", (schedule["id"],))
     conn.commit()

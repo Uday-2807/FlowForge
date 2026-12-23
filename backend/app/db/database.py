@@ -71,7 +71,7 @@ def create_tables():
             created_at TIMESTAMPTZ NOT NULL DEFAULT now()
         )
     """)
-
+    cur.execute("ALTER TABLE runs ADD COLUMN IF NOT EXISTS source TEXT")
     conn.commit()
     cur.close()
     conn.close()
