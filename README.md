@@ -4,7 +4,6 @@ A workflow automation engine, like a small Zapier or n8n, built from scratch. Yo
 
 It can be started three ways: a **Run now** button, a **webhook** (another app calls a URL), or a **schedule**.
 
-![Run detail page showing a step-by-step timeline with retries and a failed step](docs/run-detail.png)
 
 ## What it does
 
