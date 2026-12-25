@@ -1,9 +1,10 @@
 import os
 import threading
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from app.db.database import create_tables
-from app.api import workflows, runs, webhooks, schedules
+from app.api import workflows, runs, webhooks, schedules, auth
+from app.api.auth import require_login, auth_enabled
 from app.worker.worker import start_worker
 
 create_tables()
@@ -20,10 +21,14 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-app.include_router(workflows.router)
-app.include_router(runs.router)
+app.include_router(auth.router)
+app.include_router(workflows.router, dependencies=[Depends(require_login)])
+app.include_router(runs.router, dependencies=[Depends(require_login)])
+app.include_router(schedules.router, dependencies=[Depends(require_login)])
 app.include_router(webhooks.router)
-app.include_router(schedules.router)
+
+if os.environ.get("REQUIRE_AUTH") == "1" and not auth_enabled():
+    raise RuntimeError("REQUIRE_AUTH is on, but ADMIN_PASSWORD is not set")
 
 if os.environ.get("RUN_WORKER") == "1":
     threading.Thread(target=start_worker, daemon=True).start()

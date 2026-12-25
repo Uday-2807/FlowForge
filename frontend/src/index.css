@@ -424,3 +424,18 @@ select:focus {
 .row input[type="number"] {
   width: 100px;
 }
+
+.login {
+  max-width: 340px;
+  margin: 18vh auto 0;
+  padding: 0 20px;
+}
+
+.login .brand {
+  padding-left: 0;
+  margin-bottom: 6px;
+}
+
+.loading {
+  padding: 24px;
+}

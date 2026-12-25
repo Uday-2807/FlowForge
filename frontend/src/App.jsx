@@ -1,13 +1,29 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import WorkflowList from "./WorkflowList";
 import NewWorkflow from "./NewWorkflow";
 import RunList from "./RunList";
 import RunDetail from "./RunDetail";
 import Schedules from "./Schedules";
+import Login from "./Login";
+import { getWorkflows } from "./api";
 
 function App() {
   const [page, setPage] = useState("workflows");
   const [runId, setRunId] = useState(null);
+  const [locked, setLocked] = useState(null);
+
+  useEffect(() => {
+    getWorkflows()
+      .then(() => setLocked(false))
+      .catch((err) => setLocked(err.status === 401));
+  }, []);
+
+  if (locked === null) {
+    return <p className="mu loading">Loading...</p>;
+  }
+  if (locked) {
+    return <Login onDone={() => setLocked(false)} />;
+  }
 
   const onWorkflowsSection = page === "workflows" || page === "new";
   const onRunsSection = page === "runs" || page === "run";

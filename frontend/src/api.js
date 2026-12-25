@@ -1,9 +1,29 @@
 const BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+const TOKEN_NAME = "flowforge_token";
+
+export function getToken() {
+  return sessionStorage.getItem(TOKEN_NAME) || "";
+}
+
+export function setToken(token) {
+  sessionStorage.setItem(TOKEN_NAME, token);
+}
+
+export function clearToken() {
+  sessionStorage.removeItem(TOKEN_NAME);
+}
 
 async function request(path, options) {
+  const settings = options ? { ...options } : {};
+  const headers = { ...(settings.headers || {}) };
+  if (getToken() !== "") {
+    headers["Authorization"] = "Bearer " + getToken();
+  }
+  settings.headers = headers;
+
   let response;
   try {
-    response = await fetch(BASE + path, options);
+    response = await fetch(BASE + path, settings);
   } catch (err) {
     throw new Error("Could not reach the FlowForge backend. Check that uvicorn is running on port 8000.");
   }
@@ -13,6 +33,18 @@ async function request(path, options) {
     data = await response.json();
   } catch (err) {
     data = null;
+  }
+
+  if (response.status === 401) {
+    const hadToken = getToken() !== "";
+    clearToken();
+    if (hadToken && path !== "/auth/login") {
+      window.location.reload();
+    }
+    const message = data && typeof data.detail === "string" ? data.detail : "Please log in.";
+    const error = new Error(message);
+    error.status = 401;
+    throw error;
   }
 
   if (!response.ok) {
@@ -27,6 +59,14 @@ async function request(path, options) {
   return data;
 }
 
+export async function login(password) {
+  const result = await request("/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password: password }),
+  });
+  setToken(result.token);
+}
 export function getWorkflows() {
   return request("/workflows");
 }
