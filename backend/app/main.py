@@ -37,6 +37,6 @@ if os.environ.get("RUN_WORKER") == "1":
     threading.Thread(target=start_worker, daemon=True).start()
 
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 def home():
     return {"app": "FlowForge", "docs": "/docs"}
