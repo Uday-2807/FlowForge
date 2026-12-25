@@ -30,6 +30,9 @@ app.include_router(webhooks.router)
 if os.environ.get("REQUIRE_AUTH") == "1" and not auth_enabled():
     raise RuntimeError("REQUIRE_AUTH is on, but ADMIN_PASSWORD is not set")
 
+if auth_enabled() and len(os.environ.get("JWT_SECRET", "")) < 32:
+    raise RuntimeError("JWT_SECRET must be at least 32 characters long")
+
 if os.environ.get("RUN_WORKER") == "1":
     threading.Thread(target=start_worker, daemon=True).start()
 
