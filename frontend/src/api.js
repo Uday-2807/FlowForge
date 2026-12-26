@@ -25,7 +25,7 @@ async function request(path, options) {
   try {
     response = await fetch(BASE + path, settings);
   } catch (err) {
-    throw new Error("Could not reach the FlowForge backend. Check that uvicorn is running on port 8000.");
+    throw new Error("Could not reach the FlowForge backend. If it is hosted on a free plan, it may be waking up. Wait a minute and try again.");
   }
 
   let data = null;
@@ -67,8 +67,13 @@ export async function login(password) {
   });
   setToken(result.token);
 }
+
 export function getWorkflows() {
   return request("/workflows");
+}
+
+export function getWorkflow(id) {
+  return request("/workflows/" + id);
 }
 
 export function createWorkflow(name, steps) {
@@ -79,8 +84,13 @@ export function createWorkflow(name, steps) {
   });
 }
 
-export function runWorkflow(id) {
-  return request("/workflows/" + id + "/run", { method: "POST" });
+export function runWorkflow(id, data) {
+  const options = { method: "POST" };
+  if (data) {
+    options.headers = { "Content-Type": "application/json" };
+    options.body = JSON.stringify(data);
+  }
+  return request("/workflows/" + id + "/run", options);
 }
 
 export function getRuns() {

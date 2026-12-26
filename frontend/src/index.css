@@ -439,3 +439,8 @@ select:focus {
 .loading {
   padding: 24px;
 }
+
+.rowbtns {
+  display: flex;
+  gap: 8px;
+}
